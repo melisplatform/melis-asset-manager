@@ -11,7 +11,15 @@ class WebPackController extends MelisAbstractActionController
      */
     public function buildWebpackAction()
     {
-        // this should be generated only when in back-office
+        // Developer build tool: requires an authenticated back-office session and a POST.
+        if (!$this->isBackOfficeUser()) {
+            header('HTTP/1.0 403 Forbidden');
+            die;
+        }
+        if (!$this->getRequest()->isPost()) {
+            header('HTTP/1.1 405 Method Not Allowed');
+            die;
+        }
         print $this->webpack()->buildWebPack();
         die;
     }
@@ -21,9 +29,30 @@ class WebPackController extends MelisAbstractActionController
      */
     public function viewAssetsAction()
     {
+        // Authenticated back-office only — this dumps the full asset inventory (module list,
+        // versions).
+        if (!$this->isBackOfficeUser()) {
+            header('HTTP/1.0 403 Forbidden');
+            die;
+        }
         $assets = $this->webpack()->getAssets();
-        print_r($assets);
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+        print json_encode($assets);
         die;
+    }
+
+    /**
+     * True only for an authenticated Melis back-office user.
+     */
+    private function isBackOfficeUser(): bool
+    {
+        try {
+            $sm = $this->getServiceManager();
+            return $sm->has('MelisCoreAuth') && (bool) $sm->get('MelisCoreAuth')->hasIdentity();
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     /**

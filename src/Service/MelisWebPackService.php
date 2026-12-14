@@ -236,9 +236,7 @@ class MelisWebPackService extends MelisServiceManager
                     if (!file_exists($cssBuildPath)) {
                         @mkdir($cssBuildPath, 0755, true);
                     }
-
-                    // make sure that the file has the right access
-                    @chmod($cssBuildPath, 0777);
+                    // Build folder created 0755.
 
                     $modules[$module]['path'] = $modulePath;
                     if (preg_match("/$module/", $asset)) {
@@ -265,9 +263,7 @@ class MelisWebPackService extends MelisServiceManager
                     if (!file_exists($jsBuildPath)) {
                         @mkdir($jsBuildPath, 0755, true);
                     }
-
-                    // make sure that the file has the right access
-                    @chmod($jsBuildPath, 0777);
+                    // Build folder created 0755.
 
                     $modules[$module]['path'] = $modulePath;
                     if (preg_match("/$module/", $asset)) {
@@ -301,11 +297,11 @@ class MelisWebPackService extends MelisServiceManager
         $webpack = $this->getWebPackMixFile();
 
         file_put_contents($webpack, $mixScript);
-        @chmod($webpack, 0777);
+        // 0644 (webpack.mix.js is executed by node on the developer's machine).
+        @chmod($webpack, 0644);
 
-        $runWebPackPath = str_replace('public/', '', $webPackPath);
-
-        return "Webpack has been generated in $webpack\r\nRun \"npm run development\" or \"npm run production\" (if you want your assets to be minified) in $runWebPackPath to generate your bundled assets.";
+        // No absolute server path in the HTTP response.
+        return "Webpack mix file has been generated. Run \"npm run development\" or \"npm run production\" (minified) from the project root to build the bundled assets.";
 
     }
 
